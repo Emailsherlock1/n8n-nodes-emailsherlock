@@ -42,7 +42,7 @@ anyone who imports it, with no credits spent.
 > - Extend the IF into a Switch if you want separate lanes for disposable, role,
 >   and catch-all.
 >
-> Get a free key at emailsherlock.com.
+> Get a free key at [hostsherlock.com/api](https://www.hostsherlock.com/api).
 
 ### Submission checklist
 
