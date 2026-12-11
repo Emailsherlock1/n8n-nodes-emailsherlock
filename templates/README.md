@@ -37,10 +37,8 @@ those that should be reviewed before sending.
 
 **Setup:**
 
-1. Create a free API key at [hostsherlock.com/api](https://www.hostsherlock.com/api). Start with a sandbox key (`es_test_`): the sample addresses then return fixed results and no credits are spent.
-2. Add an EmailSherlock API credential on the Verify Batch node and paste the key. Switch to an `es_live_` key when you run real addresses.
-3. Replace the sample list with your own addresses, or map them from an earlier node (a spreadsheet read, a CRM export, a form submission).
-4. Replace the two placeholder steps at the end with your sending step and your review list.
+1. Create a free API key at [hostsherlock.com/api](https://www.hostsherlock.com/api) and add it as an EmailSherlock API credential on the Verify Batch node. Start with a sandbox key (`es_test_`): the sample addresses then return fixed results and no credits are spent. Switch to an `es_live_` key when you run real addresses.
+2. Replace the sample list with your own addresses, or map them from an earlier node (a spreadsheet read, a CRM export, a form submission). Then replace the two placeholder steps at the end with your sending step and your review list.
 
 **Requirements:**
 
