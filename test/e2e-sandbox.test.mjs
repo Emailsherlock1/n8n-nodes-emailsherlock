@@ -46,7 +46,7 @@ test('batch: results come back in order, one item per address', { skip }, async 
 test('sandbox responses carry X-Sandbox: true', { skip }, async () => {
 	const raw = await liveRequest(KEY)({
 		method: 'POST',
-		url: 'https://api.emailsherlock.com/v1/verify/single',
+		url: 'https://api.hostsherlock.com/v1/verify/single',
 		body: { email: 'valid@example.com' },
 	});
 	assert.equal(raw.headers['x-sandbox'], 'true');

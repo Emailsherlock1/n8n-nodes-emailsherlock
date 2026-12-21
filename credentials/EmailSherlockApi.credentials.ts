@@ -5,6 +5,8 @@ import type {
 	INodeProperties,
 } from 'n8n-workflow';
 
+import { API_BASE_URL } from '../nodes/EmailSherlock/constants';
+
 export class EmailSherlockApi implements ICredentialType {
 	name = 'emailSherlockApi';
 
@@ -40,7 +42,7 @@ export class EmailSherlockApi implements ICredentialType {
 	// proves the key works without spending a credit (live or sandbox).
 	test: ICredentialTestRequest = {
 		request: {
-			baseURL: 'https://api.emailsherlock.com',
+			baseURL: API_BASE_URL,
 			url: '/v1/credits',
 			method: 'GET',
 		},

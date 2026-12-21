@@ -33,10 +33,10 @@ export function stubResponse(statusCode, body, headers = {}) {
 // (returnFullResponse: true). Used by the sandbox e2e test.
 // EMAILSHERLOCK_API_BASE rewrites the base URL so the same test can run
 // against a local instance of the API.
-const API_BASE = process.env.EMAILSHERLOCK_API_BASE ?? 'https://api.emailsherlock.com';
+const API_BASE = process.env.EMAILSHERLOCK_API_BASE ?? 'https://api.hostsherlock.com';
 
 export function rewriteUrl(url) {
-	return url.replace('https://api.emailsherlock.com', API_BASE);
+	return url.replace('https://api.hostsherlock.com', API_BASE);
 }
 
 // A local instance sits behind no TLS terminator, so the https channel

@@ -25,6 +25,8 @@ Two key types exist:
 
 The credential test calls the account-status endpoint (`GET /v1/credits`) to validate the key. It spends no credits, live or sandbox.
 
+The node calls the API at `https://api.hostsherlock.com` since version 0.3.0. Earlier versions call `https://api.emailsherlock.com`, the API's previous host name. It keeps working until a date we announce separately, so update the node before then.
+
 ## Operations
 
 ### Verify Email
@@ -90,7 +92,7 @@ The `domain` object:
 | `domain.dnssec` | string or null | `secure`, `insecure` or `bogus` |
 | `domain.caa` | boolean or null | A CAA record restricts certificate issuance |
 
-Full reference: [hostsherlock.com/api/docs](https://www.hostsherlock.com/api/docs) and the machine-readable [OpenAPI spec](https://api.emailsherlock.com/v1/openapi.json).
+Full reference: [hostsherlock.com/api/docs](https://www.hostsherlock.com/api/docs) and the machine-readable [OpenAPI spec](https://api.hostsherlock.com/v1/openapi.json).
 
 ## Retrying transient results
 
