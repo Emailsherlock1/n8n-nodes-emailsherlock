@@ -46,7 +46,7 @@ test('verifyEmail returns the full response as one item', async () => {
 	assert.deepEqual(out[0].json, validResult);
 	assert.deepEqual(out[0].pairedItem, { item: 0 });
 	assert.equal(ctx.calls[0].credentialType, 'emailSherlockApi');
-	assert.equal(ctx.calls[0].options.url, 'https://api.emailsherlock.com/v1/verify/single');
+	assert.equal(ctx.calls[0].options.url, 'https://api.hostsherlock.com/v1/verify/single');
 	assert.deepEqual(ctx.calls[0].options.body, { email: 'jane@acme.com' });
 });
 
@@ -237,7 +237,7 @@ test('getJob: splitResults=false returns the whole job object', async () => {
 
 	const [out] = await node.execute.call(ctx);
 	assert.equal(ctx.calls[0].options.method, 'GET');
-	assert.equal(ctx.calls[0].options.url, 'https://api.emailsherlock.com/v1/verify/jobs/job-1');
+	assert.equal(ctx.calls[0].options.url, 'https://api.hostsherlock.com/v1/verify/jobs/job-1');
 	assert.equal(out.length, 1);
 	assert.equal(out[0].json.status, 'completed');
 	assert.equal(out[0].json.progress.done, 2);
@@ -256,7 +256,7 @@ test('accountStatus: GET /v1/credits, spends nothing', async () => {
 
 	const [out] = await node.execute.call(ctx);
 	assert.equal(ctx.calls[0].options.method, 'GET');
-	assert.equal(ctx.calls[0].options.url, 'https://api.emailsherlock.com/v1/credits');
+	assert.equal(ctx.calls[0].options.url, 'https://api.hostsherlock.com/v1/credits');
 	assert.equal(out[0].json.credits.total, 1240);
 	assert.equal(out[0].json.plan, 'Free');
 });
@@ -271,5 +271,5 @@ test('credential and node wiring matches the package manifest', async () => {
 	// It hits the zero-cost account endpoint (no credit spent on a key check).
 	assert.equal(credential.test.request.url, '/v1/credits');
 	assert.equal(credential.test.request.method, 'GET');
-	assert.equal(credential.test.request.baseURL, 'https://api.emailsherlock.com');
+	assert.equal(credential.test.request.baseURL, 'https://api.hostsherlock.com');
 });

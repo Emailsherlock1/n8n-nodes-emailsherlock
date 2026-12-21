@@ -8,7 +8,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 
-const BASE_URL = 'https://api.emailsherlock.com';
+import { API_BASE_URL } from './constants';
 
 function toEmailList(raw: unknown): string[] {
 	if (Array.isArray(raw)) {
@@ -32,7 +32,7 @@ async function apiRequest(
 ): Promise<IDataObject> {
 	const response = (await this.helpers.httpRequestWithAuthentication.call(this, 'emailSherlockApi', {
 		method,
-		url: `${BASE_URL}${path}`,
+		url: `${API_BASE_URL}${path}`,
 		body,
 		json: true,
 		returnFullResponse: true,
