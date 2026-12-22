@@ -2,6 +2,7 @@ import type {
 	IAuthenticateGeneric,
 	ICredentialTestRequest,
 	ICredentialType,
+	Icon,
 	INodeProperties,
 } from 'n8n-workflow';
 
@@ -11,6 +12,12 @@ export class EmailSherlockApi implements ICredentialType {
 	name = 'emailSherlockApi';
 
 	displayName = 'EmailSherlock API';
+
+	// Same files as the node: dist/ mirrors this layout, so the relative path holds after the build.
+	icon: Icon = {
+		light: 'file:../nodes/EmailSherlock/emailsherlock.svg',
+		dark: 'file:../nodes/EmailSherlock/emailsherlock-dark.svg',
+	};
 
 	// Full URL on purpose: community credentials link their own docs, not docs.n8n.io.
 	// eslint-disable-next-line n8n-nodes-base/cred-class-field-documentation-url-miscased

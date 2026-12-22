@@ -6,7 +6,7 @@ import type {
 	INodeTypeDescription,
 	JsonObject,
 } from 'n8n-workflow';
-import { NodeApiError, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { API_BASE_URL } from './constants';
 
@@ -93,8 +93,8 @@ export class EmailSherlock implements INodeType {
 		defaults: {
 			name: 'EmailSherlock',
 		},
-		inputs: ['main'],
-		outputs: ['main'],
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
 		usableAsTool: true,
 		credentials: [
 			{
@@ -108,21 +108,19 @@ export class EmailSherlock implements INodeType {
 				name: 'operation',
 				type: 'options',
 				noDataExpression: true,
-				// Ordered by how a workflow is built (verify first, account last),
-				// not alphabetically — the default keeps Verify Email preselected.
-				// eslint-disable-next-line n8n-nodes-base/node-param-options-type-unsorted-items
+				// Alphabetical, as n8n's linter requires; the default still preselects Verify Email.
 				options: [
 					{
-						name: 'Verify Email',
-						value: 'verifyEmail',
-						description: 'Verify a single email address synchronously',
-						action: 'Verify an email address',
+						name: 'Get Account Status',
+						value: 'accountStatus',
+						description: 'Read the credit balance and rate-limit status. Spends no credits.',
+						action: 'Get the account status',
 					},
 					{
-						name: 'Verify Batch',
-						value: 'verifyBatch',
-						description: 'Verify a list of addresses in one synchronous request',
-						action: 'Verify a batch of email addresses',
+						name: 'Get Verification Job',
+						value: 'getJob',
+						description: 'Read the status and results of a verification job by ID',
+						action: 'Get a verification job',
 					},
 					{
 						name: 'Submit Verification Job',
@@ -132,16 +130,16 @@ export class EmailSherlock implements INodeType {
 						action: 'Submit a verification job',
 					},
 					{
-						name: 'Get Verification Job',
-						value: 'getJob',
-						description: 'Read the status and results of a verification job by ID',
-						action: 'Get a verification job',
+						name: 'Verify Batch',
+						value: 'verifyBatch',
+						description: 'Verify a list of addresses in one synchronous request',
+						action: 'Verify a batch of email addresses',
 					},
 					{
-						name: 'Get Account Status',
-						value: 'accountStatus',
-						description: 'Read the credit balance and rate-limit status. Spends no credits.',
-						action: 'Get the account status',
+						name: 'Verify Email',
+						value: 'verifyEmail',
+						description: 'Verify a single email address synchronously',
+						action: 'Verify an email address',
 					},
 				],
 				default: 'verifyEmail',
@@ -273,7 +271,14 @@ export class EmailSherlock implements INodeType {
 					});
 					continue;
 				}
-				throw error;
+				// Both constructors hand back an error of their own class unchanged, so
+				// the errors apiRequest() and the field checks build keep their message,
+				// description and HTTP code. Anything else (a network failure before any
+				// response) is wrapped as an API error.
+				if (error instanceof NodeOperationError) {
+					throw new NodeOperationError(this.getNode(), error, { itemIndex: i });
+				}
+				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
 			}
 		}
 

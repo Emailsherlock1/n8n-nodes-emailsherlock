@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { EmailSherlock, makeContext, stubResponse } from './helpers.mjs';
+
+const { NodeApiError, NodeOperationError } = createRequire(import.meta.url)('n8n-workflow');
 
 const node = new EmailSherlock();
 
@@ -163,6 +169,60 @@ test('empty email fails with a clear message', async () => {
 	);
 });
 
+// n8n's scanner forbids re-throwing the raw catch parameter; the wrap must not
+// lose what apiRequest() and the field checks already put on the error.
+test('an API error leaves execute() as the same NodeApiError, HTTP code kept', async () => {
+	const ctx = makeContext({
+		params: (name) => (name === 'operation' ? 'verifyEmail' : 'jane@acme.com'),
+		request: stubResponse(402, {
+			error: { code: 'insufficient_credits', message: 'Not enough credits.' },
+		}),
+	});
+
+	await assert.rejects(
+		() => node.execute.call(ctx),
+		(e) => {
+			assert.ok(e instanceof NodeApiError);
+			assert.equal(e.httpCode, '402');
+			assert.match(e.description, /insufficient_credits/);
+			return true;
+		},
+	);
+});
+
+test('a field check leaves execute() as a NodeOperationError', async () => {
+	const ctx = makeContext({
+		params: (name) => (name === 'operation' ? 'verifyEmail' : '  '),
+		request: stubResponse(200, validResult),
+	});
+
+	await assert.rejects(
+		() => node.execute.call(ctx),
+		(e) => {
+			assert.ok(e instanceof NodeOperationError);
+			assert.match(e.message, /email field is empty/i);
+			return true;
+		},
+	);
+});
+
+test('a network failure without a response is wrapped as a NodeApiError', async () => {
+	const ctx = makeContext({
+		params: (name) => (name === 'operation' ? 'verifyEmail' : 'jane@acme.com'),
+		request: () => Promise.reject(new Error('getaddrinfo ENOTFOUND api.hostsherlock.com')),
+	});
+
+	await assert.rejects(
+		() => node.execute.call(ctx),
+		(e) => {
+			assert.ok(e instanceof NodeApiError);
+			// NodeApiError turns the bare code into its own readable message.
+			assert.match(e.message, /connection cannot be established/);
+			return true;
+		},
+	);
+});
+
 const jobCompleted = {
 	id: 'job-1',
 	status: 'completed',
@@ -272,4 +332,12 @@ test('credential and node wiring matches the package manifest', async () => {
 	assert.equal(credential.test.request.url, '/v1/credits');
 	assert.equal(credential.test.request.method, 'GET');
 	assert.equal(credential.test.request.baseURL, 'https://api.hostsherlock.com');
+	// The credential reuses the node's icons by a relative path; it has to
+	// resolve from where the built credential sits.
+	const credentialDir = resolve(dirname(fileURLToPath(import.meta.url)), '../dist/credentials');
+	for (const icon of [credential.icon.light, credential.icon.dark]) {
+		assert.ok(existsSync(resolve(credentialDir, icon.replace(/^file:/, ''))), icon);
+	}
+	assert.deepEqual(node.description.inputs, ['main']);
+	assert.deepEqual(node.description.outputs, ['main']);
 });
