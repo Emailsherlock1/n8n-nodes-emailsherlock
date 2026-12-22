@@ -35,6 +35,13 @@ module.exports = {
 			files: ['./nodes/**/*.ts'],
 			plugins: ['eslint-plugin-n8n-nodes-base'],
 			extends: ['plugin:n8n-nodes-base/nodes'],
+			rules: {
+				// These two still demand the string literal ['main'], which n8n's own
+				// verification scanner (@n8n/scan-community-package) now rejects in
+				// favour of NodeConnectionTypes.Main. The scanner is the gate.
+				'n8n-nodes-base/node-class-description-inputs-wrong-regular-node': 'off',
+				'n8n-nodes-base/node-class-description-outputs-wrong': 'off',
+			},
 		},
 	],
 };
